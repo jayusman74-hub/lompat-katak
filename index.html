@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🐸 Katak Cerdas IPAS Kelas 5 SD</title>
+    <style>
+        /* ================= VARIABLES ================= */
+        :root {
+            --primary: #4CAF50;
+            --primary-dark: #388E3C;
+            --secondary: #8BC34A;
+            --sky: #87CEEB;
+            --water: #4FC3F7;
+            --water-dark: #0288D1;
+            --text-main: #333;
+            --text-light: #fff;
+            
+            --p1-color: #2196F3;
+            --p2-color: #E91E63;
+            --p3-color: #FF9800;
+
+            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --font-game: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', sans-serif;
+        }
+
+        /* ================= GLOBAL ================= */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--sky);
+            color: var(--text-main);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        button {
+            cursor: pointer;
+            font-family: inherit;
+            border: none;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        /* ================= UI CONTROLS ================= */
+        #top-bar {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 100;
+            display: flex;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border: 2px solid #fff;
+        }
+
+        .icon-btn:hover {
+            transform: scale(1.1);
+            background: #fff;
+        }
+
+        /* ================= SCREENS ================= */
+        .screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .screen.active {
+            opacity: 1;
+            pointer-events: all;
+            transform: scale(1);
+        }
+
+        .screen.hidden-zoom { transform: scale(1.2); }
+        .screen.hidden-fade { opacity: 0; }
+
+        /* ================= MENU SCREEN ================= */
+        #menu-screen {
+            background: linear-gradient(to bottom, var(--sky) 0%, #E0F7FA 100%);
+            z-index: 20;
+        }
+
+        .title-container {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        h1 {
+            font-family: var(--font-game);
+            font-size: 3rem;
+            color: var(--primary-dark);
+            text-shadow: 2px 2px 4px rgba(255,255,255,0.8), 0 0 10px rgba(76, 175, 80, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #555;
+            background: rgba(255,255,255,0.6);
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .mode-btn {
+            padding: 15px 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: white;
+            border-radius: 30px;
+            box-shadow: 0 6px 0 rgba(0,0,0,0.2), 0 10px 20px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mode-btn::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.5s;
+        }
+
+        .mode-btn:hover::before { left: 100%; }
+        .mode-btn:active { transform: translateY(6px); box-shadow: 0 0 0 rgba(0,0,0,0.2); }
+
+        #btn-solo { background: linear-gradient(135deg, var(--p1-color), #64B5F6); }
+        #btn-duel { background: linear-gradient(135deg, var(--p2-color), #F06292); }
+        #btn-triple { background: linear-gradient(135deg, var(--p3-color), #FFB74D); }
+
+        #btn-solo:hover { box-shadow: 0 0 15px var(--p1-color); }
+        #btn-duel:hover { box-shadow: 0 0 15px var(--p2-color); }
+        #btn-triple:hover { box-shadow: 0 0 15px var(--p3-color); }
+
+        /* ================= GAME SCREEN ================= */
+        #game-screen {
+            background: transparent;
+            padding: 10px;
+            padding-top: 60px; /* Space for top-bar */
+        }
+
+        #boards-container {
+            display: grid;
+            width: 100%;
+            height: calc(100% - 30px); /* Leave space for footer */
+            gap: 15px;
+        }
+
+        /* Layouts */
+        .layout-solo { grid-template-columns: 1fr; }
+        .layout-duel { grid-template-columns: 1fr 1fr; }
+        .layout-triple { grid-template-columns: 1fr 1fr 1fr; }
+
+        @media (max-width: 768px) and (orientation: portrait) {
+            /* On portrait mobile, stack vertically */
+            .layout-duel, .layout-triple {
+                grid-template-columns: 1fr;
+                grid-template-rows: repeat(auto-fit, minmax(0, 1fr));
+            }
+        }
+
+        /* ================= PLAYER BOARD ================= */
+        .player-board {
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+            border: 4px solid;
+            backdrop-filter: blur(5px);
+        }
+
+        .board-p1 { border-color: var(--p1-color); }
+        .board-p2 { border-color: var(--p2-color); }
+        .board-p3 { border-color: var(--p3-color); }
+
+        /* Header (Stats) */
+        .board-header {
+            padding: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.9);
+            border-bottom: 2px solid rgba(0,0,0,0.1);
+        }
+
+        .player-badge {
+            font-weight: bold;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+        }
+        .board-p1 .player-badge { background: var(--p1-color); }
+        .board-p2 .player-badge { background: var(--p2-color); }
+        .board-p3 .player-badge { background: var(--p3-color); }
+
+        .stats {
+            display: flex;
+            gap: 10px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            height: 6px;
+            background: #e0e0e0;
+            width: 100%;
+        }
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        .board-p1 .progress-bar { background: var(--p1-color); }
+        .board-p2 .progress-bar { background: var(--p2-color); }
+        .board-p3 .progress-bar { background: var(--p3-color); }
+
+        /* Question Area */
+        .question-area {
+            padding: 15px;
+            text-align: center;
+            font-family: var(--font-game);
+            font-size: 1.1rem;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Leaves (Answers) Area */
+        .leaves-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            padding: 0 15px;
+            z-index: 2;
+        }
+
+        .leaf-btn {
+            background: linear-gradient(to bottom, #81C784, #4CAF50);
+            border: 2px solid #388E3C;
+            border-radius: 50% 0 50% 0; /* Leaf shape */
+            padding: 15px 10px;
+            font-family: var(--font-main);
+            font-weight: 600;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            box-shadow: 0 4px 0 #2E7D32, 0 5px 5px rgba(0,0,0,0.2);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transition: transform 0.1s, box-shadow 0.1s, filter 0.3s;
+            position: relative;
+        }
+
+        .leaf-btn:hover:not(:disabled) {
+            filter: brightness(1.1);
+            transform: translateY(-2px);
+        }
+
+        .leaf-btn:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 #2E7D32, 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .leaf-btn:disabled {
+            cursor: not-allowed;
+            filter: grayscale(0.5);
+            opacity: 0.8;
+        }
+
+        /* Environment & Frog Area */
+        .env-area {
+            flex-grow: 1;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding-bottom: 40px;
+            overflow: hidden;
+            background: linear-gradient(to bottom, transparent, rgba(135, 206, 235, 0.3));
+        }
+
+        /* Base Leaf under frog */
+        .base-leaf {
+            width: 80px;
+            height: 30px;
+            background: #4CAF50;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 30px;
+            box-shadow: inset -5px -5px 10px rgba(0,0,0,0.2);
+            z-index: 1;
+        }
+
+        /* Frog Character */
+        .frog {
+            font-size: 60px;
+            line-height: 1;
+            position: relative;
+            z-index: 2;
+            transition: transform 0.3s;
+            filter: drop-shadow(0 5px 5px rgba(0,0,0,0.3));
+            transform-origin: bottom center;
+        }
+
+        .frog.idle { animation: frog-idle 2s infinite ease-in-out; }
+        .frog.jump { animation: frog-jump 0.8s ease; }
+        .frog.fall { animation: frog-fall 1s forwards ease-in; }
+        .frog.dance { animation: frog-dance 1s infinite; }
+
+        /* Pond/Water */
+        .pond {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 40px;
+            background: linear-gradient(to bottom, rgba(79, 195, 247, 0.8), var(--water-dark));
+            z-index: 3;
+            border-top: 2px solid rgba(255,255,255,0.5);
+            animation: wave 3s infinite linear;
+        }
+
+        /* Feedback Message */
+        .feedback-msg {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: rgba(255,255,255,0.95);
+            padding: 15px 20px;
+            border-radius: 15px;
+            text-align: center;
+            font-weight: bold;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            z-index: 10;
+            width: 80%;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 3px solid;
+        }
+
+        .feedback-msg.show { transform: translate(-50%, -50%) scale(1); }
+        .msg-correct { border-color: var(--primary); color: var(--primary-dark); }
+        .msg-wrong { border-color: #F44336; color: #D32F2F; }
+
+        /* Weather Effects */
+        .weather-layer {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 4;
+            overflow: hidden;
+        }
+
+        .cloud {
+            position: absolute;
+            font-size: 40px;
+            opacity: 0.8;
+            animation: cloud-move linear infinite;
+        }
+
+        .rain {
+            position: absolute;
+            width: 2px;
+            height: 15px;
+            background: rgba(255,255,255,0.6);
+            animation: rain-fall linear forwards;
+        }
+
+        .particle {
+            position: absolute;
+            font-size: 20px;
+            animation: float-up 1s ease-out forwards;
+        }
+
+        /* ================= END SCREEN ================= */
+        #end-screen {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 50;
+        }
+
+        .result-card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 90%;
+            width: 400px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .result-card h2 {
+            font-family: var(--font-game);
+            color: var(--primary-dark);
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        .result-card p { margin-bottom: 20px; color: #666; }
+
+        .player-result {
+            background: #f5f5f5;
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid;
+        }
+
+        .pr-p1 { border-color: var(--p1-color); }
+        .pr-p2 { border-color: var(--p2-color); }
+        .pr-p3 { border-color: var(--p3-color); }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            padding: 10px 20px;
+            font-weight: bold;
+            border-radius: 10px;
+            color: white;
+        }
+        .btn-play { background: var(--primary); }
+        .btn-home { background: #607D8B; }
+
+        /* ================= FOOTER ================= */
+        footer {
+            position: absolute;
+            bottom: 5px;
+            width: 100%;
+            text-align: center;
+            font-size: 0.8rem;
+            color: rgba(0,0,0,0.5);
+            font-weight: bold;
+            z-index: 5;
+        }
+
+        /* ================= ANIMATIONS ================= */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes frog-idle {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(0.95); }
+        }
+
+        @keyframes frog-jump {
+            0% { transform: translateY(0) scale(1); }
+            40% { transform: translateY(-80px) scale(1.2) rotate(10deg); }
+            60% { transform: translateY(-80px) scale(1.2) rotate(-10deg); }
+            100% { transform: translateY(0) scale(1) rotate(0); }
+        }
+
+        @keyframes frog-fall {
+            0% { transform: translateY(0) rotate(0); opacity: 1; }
+            20% { transform: translateY(-20px) rotate(20deg); opacity: 1; }
+            100% { transform: translateY(80px) rotate(180deg); opacity: 0; }
+        }
+
+        @keyframes frog-dance {
+            0%, 100% { transform: translateY(0) rotate(0); }
+            25% { transform: translateY(-20px) rotate(-15deg); }
+            50% { transform: translateY(0) rotate(0); }
+            75% { transform: translateY(-20px) rotate(15deg); }
+        }
+
+        @keyframes wave {
+            0% { border-top-left-radius: 50% 10px; border-top-right-radius: 50% 10px; }
+            50% { border-top-left-radius: 30% 15px; border-top-right-radius: 70% 5px; }
+            100% { border-top-left-radius: 50% 10px; border-top-right-radius: 50% 10px; }
+        }
+
+        @keyframes cloud-move {
+            from { transform: translateX(100vw); }
+            to { transform: translateX(-100px); }
+        }
+
+        @keyframes rain-fall {
+            from { transform: translateY(-50px); opacity: 1; }
+            to { transform: translateY(200px); opacity: 0; }
+        }
+
+        @keyframes float-up {
+            from { transform: translateY(0) scale(0.5); opacity: 1; }
+            to { transform: translateY(-60px) scale(1.5); opacity: 0; }
+        }
+
+        /* Mobile specific adjustments */
+        @media (max-width: 600px) {
+            h1 { font-size: 2rem; }
+            .question-area { font-size: 0.9rem; padding: 10px; min-height: 60px; }
+            .leaf-btn { padding: 10px 5px; font-size: 0.8rem; }
+            .frog { font-size: 50px; }
+            .icon-btn { width: 35px; height: 35px; font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- UI Controls -->
+    <div id="top-bar">
+        <button class="icon-btn" id="btn-audio" title="Toggle Audio">🔊</button>
+        <button class="icon-btn" id="btn-fullscreen" title="Full Screen">⛶</button>
+        <button class="icon-btn" id="btn-home-top" title="Home" style="display:none;">🏠</button>
+    </div>
+
+    <!-- MENU SCREEN -->
+    <div id="menu-screen" class="screen active">
+        <div class="title-container">
+            <h1>🐸 KATAK CERDAS<br>IPAS KELAS 5 SD</h1>
+            <div class="subtitle">Belajar Ekosistem & Lingkungan Sambil Bermain</div>
+        </div>
+        <div class="menu-buttons">
+            <button class="mode-btn" id="btn-solo">🟢 SOLO MODE (1P)</button>
+            <button class="mode-btn" id="btn-duel">👥 DUEL MODE (2P)</button>
+            <button class="mode-btn" id="btn-triple">👨‍👩‍👧 TRIPLE MODE (3P)</button>
+        </div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="game-screen" class="screen hidden-zoom">
+        <div id="boards-container">
+            <!-- Player boards generated by JS -->
+        </div>
+    </div>
+
+    <!-- END SCREEN -->
+    <div id="end-screen" class="screen hidden-fade">
+        <div class="result-card">
+            <h2>🏆 SELAMAT!</h2>
+            <p>Katak berhasil mencapai kolam kehidupan</p>
+            <div id="results-container">
+                <!-- Results generated by JS -->
+            </div>
+            <div style="font-size: 50px; margin: 10px 0;" class="frog dance">🐸</div>
+            <div class="btn-group">
+                <button class="action-btn btn-play" id="btn-replay">🔄 Main Lagi</button>
+                <button class="action-btn btn-home" id="btn-home-end">🏠 Home</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>Dibuat oleh Jayusman</footer>
+
+    <script>
+        /**
+         * KATAK CERDAS IPAS KELAS 5 SD
+         * Engine & Logic
+         */
+
+        // ================= DATA SOAL =================
+        const SOAL_DATA = [
+            {
+                q: "🌱 Semua makhluk hidup dan benda tak hidup yang saling berinteraksi disebut ....",
+                options: ["A. Populasi", "B. Komunitas", "C. Ekosistem", "D. Habitat"],
+                answer: 2, // Index 2 (C)
+                msg: "Hebat! Katakmu menemukan ekosistem yang sehat."
+            },
+            {
+                q: "🐇 Dalam rantai makanan berikut: Rumput → Kelinci → Ular → Elang. Kelinci berperan sebagai ....",
+                options: ["A. Produsen", "B. Konsumen I", "C. Konsumen II", "D. Pengurai"],
+                answer: 1, // Index 1 (B)
+                msg: "Lompatan super!"
+            },
+            {
+                q: "☀️ Sumber energi utama bagi kehidupan di bumi adalah ....",
+                options: ["A. Air", "B. Angin", "C. Matahari", "D. Tanah"],
+                answer: 2,
+                msg: "Katak memperoleh energi matahari!"
+            },
+            {
+                q: "🌳 Makhluk hidup yang dapat membuat makanan sendiri disebut ....",
+                options: ["A. Konsumen", "B. Pengurai", "C. Produsen", "D. Predator"],
+                answer: 2,
+                msg: "Katak mendapatkan daun energi."
+            },
+            {
+                q: "♻️ Berikut yang termasuk upaya menjaga lingkungan adalah ....",
+                options: ["A. Membuang sampah ke sungai", "B. Menebang pohon sembarangan", "C. Membakar sampah plastik", "D. Menanam pohon"],
+                answer: 3,
+                msg: "Katak menanam bibit pohon!"
+            },
+            {
+                q: "🐛 Hewan yang memakan tumbuhan disebut ....",
+                options: ["A. Karnivora", "B. Herbivora", "C. Omnivora", "D. Predator"],
+                answer: 1,
+                msg: "Katak bertemu ulat pemakan daun."
+            },
+            {
+                q: "🌧 Air hujan yang turun ke bumi merupakan bagian dari ....",
+                options: ["A. Daur hidup", "B. Daur air", "C. Daur makanan", "D. Daur energi"],
+                answer: 1,
+                msg: "Katak mendapat percikan air segar."
+            },
+            {
+                q: "🦅 Jika jumlah ular berkurang dalam rantai makanan, kemungkinan yang terjadi adalah ....",
+                options: ["A. Kelinci bertambah", "B. Kelinci berkurang", "C. Rumput habis", "D. Elang bertambah"],
+                answer: 0,
+                msg: "Lompatan cerdas!"
+            },
+            {
+                q: "🌍 Salah satu penyebab pemanasan global adalah ....",
+                options: ["A. Menanam pohon", "B. Menghemat listrik", "C. Emisi kendaraan", "D. Mendaur ulang"],
+                answer: 2,
+                msg: "Katak berhasil menghindari daerah panas."
+            },
+            {
+                q: "🌿 Organisme yang bertugas menguraikan sisa makhluk hidup adalah ....",
+                options: ["A. Produsen", "B. Konsumen", "C. Predator", "D. Pengurai"],
+                answer: 3,
+                msg: "SELAMAT! Katak berhasil mencapai kolam kehidupan!"
+            }
+        ];
+
+        // ================= GAME STATE =================
+        let gameState = {
+            mode: 1, // 1, 2, or 3
+            players: [],
+            isAudioOn: true,
+            totalLevels: 10
+        };
+
+        // ================= AUDIO SYNTHESIS (Web Audio API) =================
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSound(type) {
+            if (!gameState.isAudioOn) return;
+            initAudio();
+            
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            const now = audioCtx.currentTime;
+            
+            if (type === 'jump') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(300, now);
+                osc.frequency.exponentialRampToValueAtTime(600, now + 0.1);
+                gainNode.gain.setValueAtTime(0.1, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                osc.start(now);
+                osc.stop(now + 0.1);
+            } else if (type === 'correct') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(440, now); // A4
+                osc.frequency.setValueAtTime(554.37, now + 0.1); // C#5
+                osc.frequency.setValueAtTime(659.25, now + 0.2); // E5
+                gainNode.gain.setValueAtTime(0.1, now);
+                gainNode.gain.linearRampToValueAtTime(0, now + 0.4);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(200, now);
+                osc.frequency.exponentialRampToValueAtTime(100, now + 0.3);
+                gainNode.gain.setValueAtTime(0.1, now);
+                gainNode.gain.linearRampToValueAtTime(0, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            } else if (type === 'finish') {
+                osc.type = 'square';
+                [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+                    osc.frequency.setValueAtTime(freq, now + i*0.1);
+                });
+                gainNode.gain.setValueAtTime(0.05, now);
+                gainNode.gain.linearRampToValueAtTime(0, now + 0.6);
+                osc.start(now);
+                osc.stop(now + 0.6);
+            }
+        }
+
+        // ================= DOM ELEMENTS =================
+        const screens = {
+            menu: document.getElementById('menu-screen'),
+            game: document.getElementById('game-screen'),
+            end: document.getElementById('end-screen')
+        };
+        const boardsContainer = document.getElementById('boards-container');
+        const btnAudio = document.getElementById('btn-audio');
+        const btnFullscreen = document.getElementById('btn-fullscreen');
+        const btnHomeTop = document.getElementById('btn-home-top');
+
+        // ================= INITIALIZATION & NAVIGATION =================
+        function switchScreen(screenName, transition = 'fade') {
+            Object.values(screens).forEach(s => {
+                s.classList.remove('active');
+                if(transition === 'zoom') s.classList.add('hidden-zoom');
+                else s.classList.add('hidden-fade');
+            });
+            
+            const target = screens[screenName];
+            target.classList.remove('hidden-zoom', 'hidden-fade');
+            // Small delay to allow CSS display to apply before opacity transition
+            setTimeout(() => target.classList.add('active'), 50);
+
+            btnHomeTop.style.display = screenName === 'game' ? 'flex' : 'none';
+        }
+
+        function startGame(mode) {
+            initAudio();
+            gameState.mode = mode;
+            gameState.players = [];
+            
+            // Create player states
+            for (let i = 1; i <= mode; i++) {
+                gameState.players.push({
+                    id: i,
+                    score: 0,
+                    level: 1,
+                    correct: 0,
+                    wrong: 0,
+                    isFinished: false
+                });
+            }
+
+            setupGameLayout();
+            switchScreen('game', 'zoom');
+        }
+
+        function setupGameLayout() {
+            boardsContainer.innerHTML = '';
+            boardsContainer.className = '';
+            
+            if (gameState.mode === 1) boardsContainer.classList.add('layout-solo');
+            else if (gameState.mode === 2) boardsContainer.classList.add('layout-duel');
+            else if (gameState.mode === 3) boardsContainer.classList.add('layout-triple');
+
+            gameState.players.forEach(player => {
+                const board = document.createElement('div');
+                board.className = `player-board board-p${player.id}`;
+                board.id = `board-p${player.id}`;
+                
+                board.innerHTML = `
+                    <div class="progress-container">
+                        <div class="progress-bar" id="progress-p${player.id}"></div>
+                    </div>
+                    <div class="board-header">
+                        <div class="player-badge">Player ${player.id}</div>
+                        <div class="stats">
+                            <span>⭐ <span id="score-p${player.id}">0</span></span>
+                            <span>🎯 Lv <span id="lvl-p${player.id}">1</span>/10</span>
+                        </div>
+                    </div>
+                    <div class="question-area" id="q-p${player.id}">Memuat soal...</div>
+                    <div class="leaves-area" id="options-p${player.id}">
+                        <!-- Buttons generated here -->
+                    </div>
+                    <div class="env-area" id="env-p${player.id}">
+                        <div class="weather-layer" id="weather-p${player.id}"></div>
+                        <div class="feedback-msg" id="msg-p${player.id}"></div>
+                        <div class="frog idle" id="frog-p${player.id}">🐸</div>
+                        <div class="base-leaf"></div>
+                        <div class="pond"></div>
+                    </div>
+                `;
+                boardsContainer.appendChild(board);
+                
+                // Add background clouds
+                addClouds(`weather-p${player.id}`);
+                
+                // Load first question
+                loadQuestion(player.id);
+            });
+        }
+
+        function addClouds(containerId) {
+            const container = document.getElementById(containerId);
+            for(let i=0; i<3; i++) {
+                const cloud = document.createElement('div');
+                cloud.className = 'cloud';
+                cloud.textContent = '☁️';
+                cloud.style.top = Math.random() * 40 + 'px';
+                cloud.style.fontSize = (30 + Math.random() * 20) + 'px';
+                cloud.style.animationDuration = (10 + Math.random() * 10) + 's';
+                cloud.style.animationDelay = '-' + (Math.random() * 10) + 's';
+                container.appendChild(cloud);
+            }
+        }
+
+        // ================= GAMEPLAY LOGIC =================
+        function loadQuestion(playerId) {
+            const player = gameState.players.find(p => p.id === playerId);
+            if (player.isFinished) return;
+
+            const qIndex = player.level - 1;
+            const qData = SOAL_DATA[qIndex];
+
+            // Update UI
+            document.getElementById(`q-p${playerId}`).textContent = qData.q;
+            document.getElementById(`lvl-p${playerId}`).textContent = player.level;
+            
+            const progressPct = ((player.level - 1) / gameState.totalLevels) * 100;
+            document.getElementById(`progress-p${playerId}`).style.width = `${progressPct}%`;
+
+            const optionsContainer = document.getElementById(`options-p${playerId}`);
+            optionsContainer.innerHTML = '';
+            
+            qData.options.forEach((optText, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'leaf-btn';
+                btn.textContent = optText;
+                btn.onclick = () => handleAnswer(playerId, index, qData.answer, qData.msg);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(playerId, selectedIndex, correctIndex, successMsg) {
+            playSound('jump');
+            const player = gameState.players.find(p => p.id === playerId);
+            const isCorrect = selectedIndex === correctIndex;
+            
+            // Disable buttons
+            const buttons = document.querySelectorAll(`#options-p${playerId} .leaf-btn`);
+            buttons.forEach(btn => btn.disabled = true);
+
+            const frog = document.getElementById(`frog-p${playerId}`);
+            const env = document.getElementById(`env-p${playerId}`);
+            const msgBox = document.getElementById(`msg-p${playerId}`);
+            const weather = document.getElementById(`weather-p${playerId}`);
+
+            frog.classList.remove('idle');
+
+            if (isCorrect) {
+                // Correct Flow
+                setTimeout(() => playSound('correct'), 300);
+                frog.classList.add('jump');
+                frog.textContent = '😆'; // Happy frog
+                
+                player.score += 10;
+                player.correct++;
+                document.getElementById(`score-p${playerId}`).textContent = player.score;
+
+                // Visual effects
+                msgBox.textContent = successMsg;
+                msgBox.className = 'feedback-msg msg-correct show';
+                createParticles(weather, ['✨', '💕', '⭐']);
+
+            } else {
+                // Wrong Flow
+                setTimeout(() => playSound('wrong'), 400);
+                frog.classList.add('fall');
+                frog.textContent = '😭'; // Sad frog
+                
+                player.wrong++;
+                
+                // Visual effects
+                msgBox.textContent = "Belum tepat, coba lanjutkan!";
+                msgBox.className = 'feedback-msg msg-wrong show';
+                createRain(weather);
+            }
+
+            // Reset and proceed after delay
+            setTimeout(() => {
+                // Remove animations
+                frog.classList.remove('jump', 'fall');
+                frog.classList.add('idle');
+                frog.textContent = '🐸';
+                msgBox.classList.remove('show');
+                
+                // Clear weather effects (keep clouds)
+                const effects = weather.querySelectorAll('.rain, .particle');
+                effects.forEach(el => el.remove());
+
+                // Next level logic
+                player.level++;
+                if (player.level > gameState.totalLevels) {
+                    player.isFinished = true;
+                    document.getElementById(`progress-p${playerId}`).style.width = '100%';
+                    document.getElementById(`q-p${playerId}`).innerHTML = "<b>🎉 SELESAI! Menunggu pemain lain...</b>";
+                    document.getElementById(`options-p${playerId}`).innerHTML = '';
+                    checkGameEnd();
+                } else {
+                    loadQuestion(playerId);
+                }
+            }, 2500); // 2.5s delay before next question
+        }
+
+        // ================= VISUAL EFFECTS =================
+        function createParticles(container, emojis) {
+            for(let i=0; i<8; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                p.style.left = (40 + Math.random() * 20) + '%';
+                p.style.bottom = '80px';
+                container.appendChild(p);
+            }
+        }
+
+        function createRain(container) {
+            for(let i=0; i<20; i++) {
+                const drop = document.createElement('div');
+                drop.className = 'rain';
+                drop.style.left = Math.random() * 100 + '%';
+                drop.style.animationDuration = (0.5 + Math.random() * 0.5) + 's';
+                drop.style.animationDelay = (Math.random() * 0.5) + 's';
+                container.appendChild(drop);
+            }
+        }
+
+        // ================= END GAME =================
+        function checkGameEnd() {
+            const allFinished = gameState.players.every(p => p.isFinished);
+            if (allFinished) {
+                playSound('finish');
+                showEndScreen();
+            }
+        }
+
+        function showEndScreen() {
+            const container = document.getElementById('results-container');
+            container.innerHTML = '';
+
+            gameState.players.forEach(p => {
+                const res = document.createElement('div');
+                res.className = `player-result pr-p${p.id}`;
+                res.innerHTML = `
+                    <strong>Player ${p.id}</strong>
+                    <span>⭐ ${p.score} | ✅ ${p.correct} | ❌ ${p.wrong}</span>
+                `;
+                container.appendChild(res);
+            });
+
+            switchScreen('end', 'fade');
+        }
+
+        // ================= EVENT LISTENERS =================
+        document.getElementById('btn-solo').addEventListener('click', () => startGame(1));
+        document.getElementById('btn-duel').addEventListener('click', () => startGame(2));
+        document.getElementById('btn-triple').addEventListener('click', () => startGame(3));
+
+        document.getElementById('btn-home-top').addEventListener('click', () => {
+            if(confirm("Kembali ke Menu Utama? Permainan saat ini akan diulang.")) {
+                switchScreen('menu', 'fade');
+            }
+        });
+
+        document.getElementById('btn-home-end').addEventListener('click', () => switchScreen('menu', 'fade'));
+        document.getElementById('btn-replay').addEventListener('click', () => startGame(gameState.mode));
+
+        // Audio Toggle
+        btnAudio.addEventListener('click', () => {
+            gameState.isAudioOn = !gameState.isAudioOn;
+            btnAudio.textContent = gameState.isAudioOn ? '🔊' : '🔇';
+            if (gameState.isAudioOn) initAudio();
+        });
+
+        // Fullscreen Toggle
+        btnFullscreen.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.log(`Error attempting to enable fullscreen: ${err.message}`);
+                });
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        });
+
+        // Initialize Audio Context on first user interaction
+        document.body.addEventListener('click', initAudio, { once: true });
+
+    </script>
+</body>
+</html>
